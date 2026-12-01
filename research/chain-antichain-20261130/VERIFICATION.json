@@ -1,0 +1,52 @@
+{
+  "result": "COMPUTATION_PASS",
+  "python": "3.13.5",
+  "max_population": 6,
+  "rows": [
+    {
+      "n": 0,
+      "candidates": 1,
+      "transitive_orders": 1,
+      "chain_antichain": 1
+    },
+    {
+      "n": 1,
+      "candidates": 1,
+      "transitive_orders": 1,
+      "chain_antichain": 1
+    },
+    {
+      "n": 2,
+      "candidates": 2,
+      "transitive_orders": 2,
+      "chain_antichain": 2
+    },
+    {
+      "n": 3,
+      "candidates": 8,
+      "transitive_orders": 7,
+      "chain_antichain": 3
+    },
+    {
+      "n": 4,
+      "candidates": 64,
+      "transitive_orders": 40,
+      "chain_antichain": 4
+    },
+    {
+      "n": 5,
+      "candidates": 1024,
+      "transitive_orders": 357,
+      "chain_antichain": 5
+    },
+    {
+      "n": 6,
+      "candidates": 32768,
+      "transitive_orders": 4824,
+      "chain_antichain": 6
+    }
+  ],
+  "total_candidates": 33868,
+  "total_orders": 5232,
+  "lean": "NOT_RUN"
+}
