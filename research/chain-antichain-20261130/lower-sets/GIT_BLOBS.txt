@@ -1,0 +1,6 @@
+598dc50a6f825545bb454d92c0b130ccbab22a9c  reference/PivotalIdealEquivalence.lean
+fe4343cd74125d475c720636a2f61fa02ed42f20  reference/PivotalIdealEquivalence.replay.log
+80fedacaa1fc9b2cc5439be6c43dfc1fd5aa6022  LowerSetFibers.lean
+b632b21d42c759391662e5b583d2d6ad030c5985  README.md
+a90af077bb80662d68a8d2fe457855f9de346925  verify.js
+4e9abab6bd06367aed358b29cb368050d86232bb  VERIFICATION.json
