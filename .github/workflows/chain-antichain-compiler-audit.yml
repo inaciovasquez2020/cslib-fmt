@@ -1,0 +1,102 @@
+name: Chain-antichain and lower-set compiler audit
+on:
+  push:
+    branches: [research/chain-antichain-20261130]
+    paths:
+      - '.github/workflows/chain-antichain-compiler-audit.yml'
+      - 'research/chain-antichain-20261130/**'
+permissions:
+  contents: read
+concurrency:
+  group: chain-antichain-compiler-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Source-locked isolated compilation and axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/chain-antichain-audit"
+          mkdir -p "$D"
+          git rev-parse HEAD | tee "$D/head.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.30.0-rc1'
+          test "$(git hash-object lake-manifest.json)" = '326fa8f3db3c75cb43b92efb28d87a7e793977d9'
+          lean --version | tee "$D/toolchain.txt"
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for p in json.loads(Path('lake-manifest.json').read_text())['packages']:
+              actual = subprocess.check_output(['git', '-C', '.lake/packages/'+p['name'], 'rev-parse', 'HEAD'], text=True).strip()
+              assert actual == p['rev'], (p['name'], actual, p['rev'])
+              print('DEPENDENCY_PASS', p['name'], actual)
+          PY
+          R=research/chain-antichain-20261130
+          A="$R/FMT/Invariants/ChainAntichain.lean"
+          B="$R/lower-sets/LowerSetFibers.lean"
+          C="$R/lower-sets/reference/PivotalIdealEquivalence.lean"
+          test "$(git hash-object "$A")" = '2d0202b0623d7ca9cb3bb33a813c001c1620083c'
+          test "$(git hash-object "$B")" = '80fedacaa1fc9b2cc5439be6c43dfc1fd5aa6022'
+          test "$(git hash-object "$C")" = '598dc50a6f825545bb454d92c0b130ccbab22a9c'
+          sha256sum "$A" "$B" "$C" > "$D/source.sha256"
+          python3 - "$D" "$A" "$B" "$C" <<'PY'
+          import pathlib, re, subprocess, sys
+          d = pathlib.Path(sys.argv[1])
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          groups = [
+            ('FMT.Invariants.ChainAntichain.', ['forbiddenPatterns_iff_lowerComparable', 'lowerComparable_iff_partition', 'forbiddenPatterns_iff_chainAntichain', 'lowerComparable_pullback', 'lowerComparable_reflect']),
+            ('FMT.Order.LowerSetDeletion.', ['isLowerSet_omitPivot_iff', 'isLowerSet_insertPivot_iff', 'restrict_canonical', 'restrict_surjective', 'restrict_fiber_cases', 'restrict_two_fibers_iff', 'doubleFiberOrderIso']),
+            ('Chronos.ReverseSelection.', ['pivotalIdealEquiv', 'pivotalIdealCard']),
+          ]
+          total = 0
+          for src, (ns, names) in zip(sys.argv[2:], groups):
+              source = pathlib.Path(src)
+              log = d / (source.stem + '.log')
+              # No retries; a failed compile or timeout stops the audit.
+              try:
+                  with log.open('w') as out:
+                      result = subprocess.run(['timeout', '--kill-after=10s', '180s', 'lake', 'env', 'lean', src], stdout=out, stderr=subprocess.STDOUT)
+              except OSError as e:
+                  raise SystemExit(f'INCOMPLETE: {e}')
+              data = log.read_text()
+              print(data, flush=True)
+              if result.returncode in (124, 137):
+                  raise SystemExit(f'INCOMPLETE resource guard: {src}')
+              if result.returncode != 0:
+                  raise SystemExit(f'COMPILE_FAIL: {src}')
+              if re.search(r'\bsorryAx\b|\bdeclaration uses .sorry.', data):
+                  raise SystemExit(f'FORBIDDEN_PROOF: {src}')
+              actual = {}
+              pattern = r"^'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])\s*$"
+              for match in re.finditer(pattern, data, re.M):
+                  name, raw = match.groups()
+                  assert name not in actual, name
+                  actual[name] = {x.strip() for x in (raw or '').split(',') if x.strip()}
+              assert set(actual) == {ns+n for n in names}, (src, actual)
+              for name, axioms in actual.items():
+                  assert axioms <= allowed, (name, axioms)
+                  print('AXIOM_PASS', name, sorted(axioms), flush=True)
+              total += len(actual)
+              print('COMPILE_PASS', src, len(actual), flush=True)
+          assert total == 14, total
+          (d/'RESULT.txt').write_text('LEAN_VERIFIED := 14\nAXIOM_AUDIT := 14/14_PASS\n')
+          print('TARGETED_COMPILER_AUDIT := 14/14_PASS', flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-antichain-compiler-receipt
+          path: ${{ runner.temp }}/chain-antichain-audit/
+          retention-days: 14
