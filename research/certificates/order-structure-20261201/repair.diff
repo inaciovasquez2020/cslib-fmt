@@ -1,0 +1,29 @@
+--- research/chain-antichain-20261130/lower-sets/LowerSetFibers.lean
++++ /home/runner/work/_temp/lower-set-staged-repair/LowerSetFibers.lean
+@@ -39,7 +39,7 @@
+     have hb : b ∈ omitPivot b J := h hbx ⟨x.property, hx⟩
+     obtain ⟨hn, _⟩ := hb
+     exact hn rfl
+-  · intro h x y hxy hy
++  · intro h y x hxy hy
+     obtain ⟨hyb, hyJ⟩ := hy
+     by_cases hxb : x = b
+     · subst x
+@@ -56,7 +56,7 @@
+     rcases hm with he | ⟨_, hj⟩
+     · exact False.elim (x.property he)
+     · exact hj
+-  · intro h x y hxy hy
++  · intro h y x hxy hy
+     by_cases hxb : x = b
+     · exact Or.inl hxb
+     · right
+@@ -183,7 +183,7 @@
+     LowerSet (Deleted b) :=
+   ⟨{x | x.val ≤ b ∨
+       ∃ h : ¬ x.val ≤ b ∧ ¬ b ≤ x.val, (⟨x.val, h⟩ : Transverse b) ∈ A}, by
+-    intro x y hxy hy
++    intro y x hxy hy
+     rcases hy with hyb | ⟨hyT, hyA⟩
+     · exact Or.inl (le_trans hxy hyb)
+     · classical

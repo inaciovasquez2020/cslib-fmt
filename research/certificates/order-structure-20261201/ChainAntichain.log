@@ -1,0 +1,10 @@
+info: [root]: lakefile.lean and lakefile.toml are both present; using lakefile.lean
+'FMT.Invariants.ChainAntichain.forbiddenPatterns_iff_lowerComparable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FMT.Invariants.ChainAntichain.lowerComparable_iff_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FMT.Invariants.ChainAntichain.forbiddenPatterns_iff_chainAntichain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FMT.Invariants.ChainAntichain.lowerComparable_pullback' does not depend on any axioms
+'FMT.Invariants.ChainAntichain.lowerComparable_reflect' does not depend on any axioms
