@@ -313,14 +313,14 @@ theorem encodeFourFour_injective : Function.Injective encodeFourFour := by
 theorem encodeFourFour_surjective : Function.Surjective encodeFourFour := by
   intro x
   fin_cases x
-  · exact ⟨⟨0, 0⟩, rfl⟩
-  · exact ⟨⟨0, 1⟩, rfl⟩
-  · exact ⟨⟨0, 2⟩, rfl⟩
-  · exact ⟨⟨0, 3⟩, rfl⟩
-  · exact ⟨⟨1, 0⟩, rfl⟩
-  · exact ⟨⟨1, 1⟩, rfl⟩
-  · exact ⟨⟨1, 2⟩, rfl⟩
-  · exact ⟨⟨1, 3⟩, rfl⟩
+  · exact ⟨⟨⟨0, by decide⟩, ⟨0, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨0, by decide⟩, ⟨2, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨0, by decide⟩, ⟨3, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨1, by decide⟩, ⟨0, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨1, by decide⟩, ⟨1, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨1, by decide⟩, ⟨2, by decide⟩⟩, rfl⟩
+  · exact ⟨⟨⟨1, by decide⟩, ⟨3, by decide⟩⟩, rfl⟩
 
 #print axioms encodeFourFour_injective
 #print axioms encodeFourFour_surjective
