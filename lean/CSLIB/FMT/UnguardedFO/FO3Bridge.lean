@@ -334,7 +334,7 @@ theorem reach_transport {V W : Type} (E : V → V → Prop)
   induction k generalizing x y with
   | zero =>
     change (x = y ∨ E x y) ↔ (e x = e y ∨ F (e x) (e y))
-    exact or_congr ⟨congrArg e, hi⟩ (ha x y)
+    exact or_congr ⟨congrArg e, fun h => hi h⟩ (ha x y)
   | succ k ih =>
     change (∃ z, Reach E k x z ∧ Reach E k z y) ↔
       (∃ z, Reach F k (e x) z ∧ Reach F k z (e y))
