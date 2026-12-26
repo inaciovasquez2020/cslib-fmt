@@ -288,4 +288,19 @@ theorem encodeFourFour_adj (u v : CyclePartitionVertex [4, 4]) :
 #print axioms encodeEight_adj
 #print axioms encodeFourFour_adj
 
+theorem encodeEight_injective : Function.Injective encodeEight := by
+  intro u v h
+  obtain ⟨i, x⟩ := u
+  obtain ⟨j, y⟩ := v
+  fin_cases i
+  fin_cases j
+  fin_cases x <;> fin_cases y <;> first | rfl | exact False.elim (by revert h; decide)
+
+theorem encodeEight_surjective : Function.Surjective encodeEight := by
+  intro x
+  exact ⟨⟨0, x⟩, rfl⟩
+
+#print axioms encodeEight_injective
+#print axioms encodeEight_surjective
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
