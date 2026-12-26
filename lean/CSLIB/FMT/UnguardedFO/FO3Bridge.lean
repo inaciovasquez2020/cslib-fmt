@@ -193,4 +193,49 @@ theorem connectedSentence_semantics {V : Type} (E : V → V → Prop) (k : Nat) 
 #print axioms connectedSentence_rank
 #print axioms connectedSentence_semantics
 
+def cycle8 (i j : Fin 8) : Prop :=
+  (i.val + 1) % 8 = j.val ∨ (j.val + 1) % 8 = i.val
+
+def twoCycle4 (i j : Fin 8) : Prop :=
+  i.val / 4 = j.val / 4 ∧
+    ((i.val + 1) % 4 = j.val % 4 ∨ (j.val + 1) % 4 = i.val % 4)
+
+instance (i j : Fin 8) : Decidable (cycle8 i j) := by
+  unfold cycle8
+  infer_instance
+
+instance (i j : Fin 8) : Decidable (twoCycle4 i j) := by
+  unfold twoCycle4
+  infer_instance
+
+instance {m : Nat} (E : Fin m → Fin m → Prop) [∀ i j, Decidable (E i j)]
+    (k : Nat) (x y : Fin m) : Decidable (Reach E k x y) := by
+  induction k generalizing x y with
+  | zero => change Decidable (x = y ∨ E x y); infer_instance
+  | succ k ih =>
+    letI (a b : Fin m) : Decidable (Reach E k a b) := ih a b
+    change Decidable (∃ z, Reach E k x z ∧ Reach E k z y)
+    infer_instance
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem cycle8_reach_two : ∀ x y : Fin 8, Reach cycle8 2 x y := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem twoCycle4_cross_not_reached : ¬ Reach twoCycle4 2 0 4 := by decide
+
+theorem concrete_rank_four_separation :
+    quantifierRank (connectedSentence 2) = 4 ∧
+    Satisfies (graphModel cycle8) (connectedSentence 2) ∧
+    ¬ Satisfies (graphModel twoCycle4) (connectedSentence 2) := by
+  refine ⟨connectedSentence_rank 2, (connectedSentence_semantics cycle8 2).mpr
+    cycle8_reach_two, ?_⟩
+  intro h
+  exact twoCycle4_cross_not_reached ((connectedSentence_semantics twoCycle4 2).mp h 0 4)
+
+#print axioms cycle8_reach_two
+#print axioms twoCycle4_cross_not_reached
+#print axioms concrete_rank_four_separation
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
