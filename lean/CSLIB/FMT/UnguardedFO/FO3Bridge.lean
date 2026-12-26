@@ -97,7 +97,8 @@ theorem translate_semantics {V : Type} (E : V → V → Prop)
     have step (x : V) := ih (rebind η i) (extendAssignment ρ x)
     constructor
     · intro h x
-      by_contra hn
+      apply Classical.byContradiction
+      intro hn
       apply h
       refine ⟨x, ?_⟩
       intro hx
