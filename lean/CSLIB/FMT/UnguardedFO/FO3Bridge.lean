@@ -347,4 +347,26 @@ theorem reach_transport {V W : Type} (E : V → V → Prop)
 
 #print axioms reach_transport
 
+theorem radius_one_rank_four_counterexample :
+    rootedNeighborhoodObservation (cyclePartitionSimpleGraph [8]) 1 =
+      rootedNeighborhoodObservation (cyclePartitionSimpleGraph [4, 4]) 1 ∧
+    quantifierRank (connectedSentence 2) = 4 ∧
+    Satisfies (graphModel (cyclePartitionSimpleGraph [8]).Adj) (connectedSentence 2) ∧
+    ¬ Satisfies (graphModel (cyclePartitionSimpleGraph [4, 4]).Adj) (connectedSentence 2) := by
+  refine ⟨cycle_partition_observation_equal, connectedSentence_rank 2, ?_, ?_⟩
+  · apply (connectedSentence_semantics _ 2).mpr
+    intro x y
+    exact (reach_transport _ cycle8 encodeEight encodeEight_injective
+      encodeEight_surjective encodeEight_adj 2 x y).mpr
+      (cycle8_reach_two (encodeEight x) (encodeEight y))
+  · intro h
+    obtain ⟨x, hx⟩ := encodeFourFour_surjective 0
+    obtain ⟨y, hy⟩ := encodeFourFour_surjective 4
+    have hr := (connectedSentence_semantics _ 2).mp h x y
+    have ht := (reach_transport _ twoCycle4 encodeFourFour encodeFourFour_injective
+      encodeFourFour_surjective encodeFourFour_adj 2 x y).mp hr
+    exact twoCycle4_cross_not_reached (by simpa only [hx, hy] using ht)
+
+#print axioms radius_one_rank_four_counterexample
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
