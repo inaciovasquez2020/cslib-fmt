@@ -325,4 +325,26 @@ theorem encodeFourFour_surjective : Function.Surjective encodeFourFour := by
 #print axioms encodeFourFour_injective
 #print axioms encodeFourFour_surjective
 
+theorem reach_transport {V W : Type} (E : V → V → Prop)
+    (F : W → W → Prop) (e : V → W)
+    (hi : Function.Injective e) (hs : Function.Surjective e)
+    (ha : ∀ x y, E x y ↔ F (e x) (e y))
+    (k : Nat) (x y : V) :
+    Reach E k x y ↔ Reach F k (e x) (e y) := by
+  induction k generalizing x y with
+  | zero =>
+    change (x = y ∨ E x y) ↔ (e x = e y ∨ F (e x) (e y))
+    exact or_congr ⟨congrArg e, hi⟩ (ha x y)
+  | succ k ih =>
+    change (∃ z, Reach E k x z ∧ Reach E k z y) ↔
+      (∃ z, Reach F k (e x) z ∧ Reach F k z (e y))
+    constructor
+    · rintro ⟨z, hx, hy⟩
+      exact ⟨e z, (ih x z).mp hx, (ih z y).mp hy⟩
+    · rintro ⟨z, hx, hy⟩
+      obtain ⟨w, rfl⟩ := hs z
+      exact ⟨w, (ih x w).mpr hx, (ih w y).mpr hy⟩
+
+#print axioms reach_transport
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
