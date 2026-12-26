@@ -111,4 +111,44 @@ theorem translate_semantics {V : Type} (E : V → V → Prop)
 
 #print axioms translate_semantics
 
+def distanceFormula : Nat → Fin 3 → Fin 3 → Fin 3 → NamedFormula
+  | 0, a, b, _ => .disj (.equal a b) (.adjacent a b)
+  | k+1, a, b, c =>
+    .ex c (.conj (distanceFormula k a c b) (distanceFormula k c b a))
+
+def Reach {V : Type} (E : V → V → Prop) : Nat → V → V → Prop
+  | 0, x, y => x = y ∨ E x y
+  | k+1, x, y => ∃ z, Reach E k x z ∧ Reach E k z y
+
+theorem distance_rank (k : Nat) (a b c : Fin 3) :
+    namedRank (distanceFormula k a b c) = k := by
+  induction k generalizing a b c with
+  | zero => rfl
+  | succ k ih => simp [distanceFormula, namedRank, ih]
+
+theorem distance_semantics {V : Type} (E : V → V → Prop)
+    (k : Nat) (a b c : Fin 3) (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) (ρ : Fin 3 → V) :
+    namedHolds E ρ (distanceFormula k a b c) ↔ Reach E k (ρ a) (ρ b) := by
+  induction k generalizing a b c ρ with
+  | zero => rfl
+  | succ k ih =>
+    simp only [distanceFormula, namedHolds, Reach]
+    constructor
+    · rintro ⟨z, hl, hr⟩
+      have l := (ih a c b hac hab hbc.symm (assign ρ c z)).mp hl
+      have r := (ih c b a hbc.symm hac.symm hab.symm (assign ρ c z)).mp hr
+      exact ⟨z, by simpa [assign, hac] using l, by simpa [assign, hbc] using r⟩
+    · rintro ⟨z, hl, hr⟩
+      refine ⟨z, ?_, ?_⟩
+      · apply (ih a c b hac hab hbc.symm (assign ρ c z)).mpr
+        simpa [assign, hac] using hl
+      · apply (ih c b a hbc.symm hac.symm hab.symm (assign ρ c z)).mpr
+        simpa [assign, hbc] using hr
+
+-- Port of the distance recursion from fo4-constraint-isolation,
+-- revision 72015d9afef0298fbd9e2985e1d98ca49b19b5fa.
+#print axioms distance_rank
+#print axioms distance_semantics
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
