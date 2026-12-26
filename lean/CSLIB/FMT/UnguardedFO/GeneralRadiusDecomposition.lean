@@ -220,17 +220,21 @@ theorem circulation_mem_shortSimpleCycleSpan {V K : Type*} [LinearOrder V] [Fint
       exact Finset.card_lt_card (cancel_chain_coefficient z.val c.val e he hcn hs).2
     have hw := ih _ hlt w rfl (by omega)
     let hle := circulationSupportGraph_le G z.val
+    have hlength : (p.mapLe hle).length = p.length := by
+      change (p.map (SimpleGraph.Hom.ofLE hle)).length = p.length
+      exact Walk.length_map _ _
     have hc : c ∈ shortSimpleCycleSpan G k := by
       apply Submodule.subset_span
       refine ⟨v, p.mapLe hle, hp.mapLe hle, ?_, ?_⟩
       · have hpk : p.length ≤ k := by omega
-        simpa [Walk.mapLe] using hpk
+        rw [hlength]
+        exact hpk
       · change walkChain G p.getVert p.length =
           walkChain G (p.mapLe hle).getVert (p.mapLe hle).length
         have hverts : (p.mapLe hle).getVert = p.getVert := by
           funext j
           exact Walk.getVert_map (SimpleGraph.Hom.ofLE hle) p j
-        rw [hverts, Walk.length_map]
+        rw [hverts, hlength]
     have hsum : z = w + a • c := (sub_add_cancel z (a • c)).symm
     rw [hsum]
     exact (shortSimpleCycleSpan G k).add_mem hw ((shortSimpleCycleSpan G k).smul_mem a hc)
