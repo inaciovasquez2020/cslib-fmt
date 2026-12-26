@@ -56,4 +56,58 @@ theorem translate_rank {n : Nat} (η : Fin 3 → Fin n) (f : NamedFormula) :
 #print axioms rebind_assignment
 #print axioms translate_rank
 
+def graphModel {V : Type} (E : V → V → Prop) : RelStructure graphLanguage :=
+  ⟨V, fun _ args => E (args 0) (args 1)⟩
+
+def namedHolds {V : Type} (E : V → V → Prop) (ρ : Fin 3 → V) :
+    NamedFormula → Prop
+  | .equal i j => ρ i = ρ j
+  | .adjacent i j => E (ρ i) (ρ j)
+  | .conj f g => namedHolds E ρ f ∧ namedHolds E ρ g
+  | .disj f g => namedHolds E ρ f ∨ namedHolds E ρ g
+  | .ex i f => ∃ x, namedHolds E (assign ρ i x) f
+  | .all i f => ∀ x, namedHolds E (assign ρ i x) f
+
+theorem translate_semantics {V : Type} (E : V → V → Prop)
+    {n : Nat} (η : Fin 3 → Fin n) (ρ : Fin n → V) (f : NamedFormula) :
+    Holds (graphModel E) ρ (translate η f) ↔
+      namedHolds E (fun j => ρ (η j)) f := by
+  classical
+  induction f generalizing n with
+  | equal i j => rfl
+  | adjacent i j => rfl
+  | conj f g ihf ihg =>
+    exact and_congr (ihf η ρ) (ihg η ρ)
+  | disj f g ihf ihg =>
+    exact or_congr (ihf η ρ) (ihg η ρ)
+  | ex i f ih =>
+    change (∃ x : V, Holds (graphModel E) (extendAssignment ρ x)
+      (translate (rebind η i) f)) ↔
+      ∃ x : V, namedHolds E (assign (fun j => ρ (η j)) i x) f
+    have step (x : V) := ih (rebind η i) (extendAssignment ρ x)
+    constructor
+    · rintro ⟨x, hx⟩
+      exact ⟨x, by simpa only [rebind_assignment] using (step x).mp hx⟩
+    · rintro ⟨x, hx⟩
+      exact ⟨x, (step x).mpr (by simpa only [rebind_assignment] using hx)⟩
+  | all i f ih =>
+    change (¬ ∃ x : V, ¬ Holds (graphModel E) (extendAssignment ρ x)
+      (translate (rebind η i) f)) ↔
+      ∀ x : V, namedHolds E (assign (fun j => ρ (η j)) i x) f
+    have step (x : V) := ih (rebind η i) (extendAssignment ρ x)
+    constructor
+    · intro h x
+      by_contra hn
+      apply h
+      refine ⟨x, ?_⟩
+      intro hx
+      apply hn
+      simpa only [rebind_assignment] using (step x).mp hx
+    · rintro h ⟨x, hx⟩
+      apply hx
+      apply (step x).mpr
+      simpa only [rebind_assignment] using h x
+
+#print axioms translate_semantics
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
