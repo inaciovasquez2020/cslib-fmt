@@ -92,3 +92,4 @@ import CSLIB.FMT.UnguardedFO.GeneralRadiusStage2b2a
 import CSLIB.FMT.UnguardedFO.GeneralRadiusStage2b2b
 import CSLIB.FMT.UnguardedFO.GeneralRadiusStage2b3a
 import CSLIB.FMT.UnguardedFO.GeneralRadiusDecomposition
+import CSLIB.FMT.UnguardedFO.GeneralRadiusEquivalence
