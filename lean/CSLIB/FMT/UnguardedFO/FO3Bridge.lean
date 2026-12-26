@@ -25,7 +25,9 @@ theorem rebind_assignment {V : Type} {n : Nat}
       assign (fun j => ρ (η j)) i x := by
   funext j
   by_cases h : j = i
-  · simp [rebind, assign, h, extendAssignment]
+  · simp only [rebind, assign, if_pos h]
+    change extendAssignment ρ x ⟨0, Nat.zero_lt_succ n⟩ = x
+    rfl
   · simp [rebind, assign, h, extendAssignment, Fin.succ]
 
 def translate : {n : Nat} → (Fin 3 → Fin n) → NamedFormula → Formula graphLanguage n
