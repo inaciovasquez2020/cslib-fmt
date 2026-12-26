@@ -254,4 +254,35 @@ theorem cycle_partition_observation_equal :
 
 #print axioms cycle_partition_observation_equal
 
+-- Explicit coordinates on the dependent cycle-partition carriers.
+def encodeEight (v : CyclePartitionVertex [8]) : Fin 8 :=
+  ⟨v.2.val, by have h := v.2.isLt; have hi : v.1 = 0 := Subsingleton.elim _ _; simpa [hi] using h⟩
+
+def encodeFourFour (v : CyclePartitionVertex [4, 4]) : Fin 8 :=
+  ⟨4 * v.1.val + v.2.val, by
+    have hi := v.1.isLt
+    have hj := v.2.isLt
+    have hs : ([4, 4] : List Nat).get v.1 = 4 := by
+      fin_cases v.1 <;> decide
+    rw [hs] at hj
+    change v.1.val < 2 at hi
+    omega⟩
+
+theorem encodeEight_adj (u v : CyclePartitionVertex [8]) :
+    (cyclePartitionSimpleGraph [8]).Adj u v ↔ cycle8 (encodeEight u) (encodeEight v) := by
+  obtain ⟨i, x⟩ := u
+  obtain ⟨j, y⟩ := v
+  fin_cases i
+  fin_cases j
+  fin_cases x <;> fin_cases y <;> decide
+
+theorem encodeFourFour_adj (u v : CyclePartitionVertex [4, 4]) :
+    (cyclePartitionSimpleGraph [4, 4]).Adj u v ↔ twoCycle4 (encodeFourFour u) (encodeFourFour v) := by
+  obtain ⟨i, x⟩ := u
+  obtain ⟨j, y⟩ := v
+  fin_cases i <;> fin_cases j <;> fin_cases x <;> fin_cases y <;> decide
+
+#print axioms encodeEight_adj
+#print axioms encodeFourFour_adj
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
