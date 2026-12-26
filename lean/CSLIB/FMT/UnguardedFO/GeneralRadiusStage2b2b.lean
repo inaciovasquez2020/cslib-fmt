@@ -12,7 +12,7 @@ def circulationSupportGraph {V K : Type*} [LinearOrder V] [Field K]
     obtain ⟨e, he, h⟩ := h
     exact ⟨e, he, (Or.comm.mp h)⟩
   loopless := by
-    unfold Std.Irrefl
+    constructor
     intro u h
     obtain ⟨e, _, h | h⟩ := h
     · exact (ne_of_lt e.property.1) (h.1.trans h.2.symm)
