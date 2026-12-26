@@ -107,3 +107,7 @@ Current downstream wrappers:
 
 Boundary: this library surface does not claim standard Gaifman locality,
 Fagin's theorem, the 0-1 Law, Pk1 route closure, or 2vK route closure.
+
+## Cross-repository theorem-fit audit — December 2026
+
+The [source-linked cross-repository fit audit](docs/status/CROSS_REPO_THEOREM_FIT_AUDIT_2026_12_25.md) evaluates bounded FO^3 graph examples, local cycle invariants, an already-ported cycle-entropy theorem, corrected counterexamples, and the external U16 Pachner obstruction. This is a compatibility/status reference only: no new theorem is imported or asserted for `cslib-fmt`, and the existing FMT frontier remains open.
