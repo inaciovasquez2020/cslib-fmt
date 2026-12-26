@@ -1,4 +1,5 @@
 import CSLIB.FMT.UnguardedFO.RankBoundedEF
+import CSLIB.FMT.UnguardedFO.CyclePartitionNeighborhood
 
 namespace CSLIB.FMT.UnguardedFO.FO3Bridge
 
@@ -237,5 +238,20 @@ theorem concrete_rank_four_separation :
 #print axioms cycle8_reach_two
 #print axioms twoCycle4_cross_not_reached
 #print axioms concrete_rank_four_separation
+
+theorem cycle_partition_observation_equal :
+    rootedNeighborhoodObservation (cyclePartitionSimpleGraph [8]) 1 =
+      rootedNeighborhoodObservation (cyclePartitionSimpleGraph [4, 4]) 1 := by
+  rw [cyclePartition_neighborhoodObservation_eq_replicate
+    (sizes := [8]) 1 (by decide) (by decide),
+    cyclePartition_neighborhoodObservation_eq_replicate
+    (sizes := [4, 4]) 1 (by decide) (by decide)]
+  have h : Fintype.card (CyclePartitionVertex [8]) =
+      Fintype.card (CyclePartitionVertex [4, 4]) := by
+    rw [cyclePartition_vertices_card, cyclePartition_vertices_card]
+    decide
+  rw [h]
+
+#print axioms cycle_partition_observation_equal
 
 end CSLIB.FMT.UnguardedFO.FO3Bridge
