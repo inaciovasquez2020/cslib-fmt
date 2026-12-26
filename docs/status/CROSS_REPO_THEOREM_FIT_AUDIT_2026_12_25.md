@@ -11,7 +11,7 @@ This library's declared role is finite-model theory: FO^k locality, EF games, fi
 
 ## Ranked candidates and evidence
 
-### A. FO^3 graph-distance distinguishing example — relevant; NOT_IMPORTED
+### A. FO^3 graph-distance distinguishing example — LEAN_VERIFIED / MERGED
 
 **Upstream:** [`fo4-constraint-isolation`, proof revision `72015d9`](https://github.com/inaciovasquez2020/fo4-constraint-isolation/blob/72015d9afef0298fbd9e2985e1d98ca49b19b5fa/proofs/fo3-distance/FO3Distance.lean) · [merged PR #3](https://github.com/inaciovasquez2020/fo4-constraint-isolation/pull/3).
 
@@ -19,7 +19,7 @@ This library's declared role is finite-model theory: FO^k locality, EF games, fi
 
 **Scope:** The eight-cycle and disjoint union of two four-cycles both have rooted radius-one neighborhoods that are three-vertex paths, yet a particular three-variable sentence of quantifier rank four holds in the former and fails in the latter. Upstream records nine audited declarations and passing CI. This is a concrete radius/logic counterexample, **not** a proof of general Gaifman locality or a global rigidity theorem.
 
-**Integration:** A finite-graph/FO^k example after explicitly identifying `FO4.ConstraintIsolation.Formula`, `Holds`, `Reach`, and their graph model with existing FMT interfaces. No such Lean transport is claimed here.
+**Integration:** A finite-graph/FO^k example after explicitly identifying `FO4.ConstraintIsolation.Formula`, `Holds`, `Reach`, and their graph model with existing FMT interfaces. This integration was completed in [PR #200](https://github.com/inaciovasquez2020/cslib-fmt/pull/200), production commit `6f30f69ced6bb22a17aa1726b8823f3000890f4b`. The local theorem `CSLIB.FMT.UnguardedFO.FO3Bridge.radius_one_rank_four_counterexample` passed all six CI checks, the 8,333-job build and 19 permitted-axiom audits at proof revision `458c96e54c50ba0360e1614debf12248c2883aec`.
 
 ### B. Radius-local cycle span versus bounded support — relevant; NOT_IMPORTED
 
@@ -27,7 +27,7 @@ This library's declared role is finite-model theory: FO^k locality, EF games, fi
 
 **Named proof:** `URF.EntropyBridge.Multiscale.radiusCycles_eq_boundedSupportCycleSpace`.
 
-**Scope:** For finite simple graphs with a finite linearly ordered vertex type, coefficient field, and arbitrary natural radius `r`, the *span* of circulations supported in rooted induced radius-`r) balls agrees with the span of circulations supported on at most `2r+1` edges. This does **not** say each vector in the generated span has small support. Upstream records a permitted-axiom audit and integrated CI.
+**Scope:** For finite simple graphs with a finite linearly ordered vertex type, coefficient field, and arbitrary natural radius `r`, the *span* of circulations supported in rooted induced radius-`r` balls agrees with the span of circulations supported on at most `2r+1` edges. This does **not** say each vector in the generated span has small support. Upstream records a permitted-axiom audit and integrated CI.
 
 **Integration:** Compare with `FMT.Invariants.CycleSpace`, `FMT.Graph.BoundedRadius`, and `CSLIB.FMT.UnguardedFO.FiniteCycleEntropy`; only then consider a typed transport theorem. No dependency pin changes are authorized by this audit.
 
@@ -68,11 +68,11 @@ The [source repository](https://github.com/inaciovasquez2020/pachner-invariant) 
 - **No direct cross-repository imports added.** Similar vocabulary (graph locality, obstruction, rigidity, entropy) is not a proof of equivalence between mathematical interfaces.
 - **No `lakefile.lean`, `lake-manifest.json`, toolchain, public API, formal theorem statement, or verifier modified.** The URF-Core and Poincaré repositories use distinct pinned dependency surfaces.
 - **Current FMT frontier remains OPEN:** a non-reflexive `LocalPointedBackAndForth` witness for distinct assignments independent of a global automorphism; a standard Gaifman-locality theorem is not established here.
-- **No new formal validation is asserted:** `CSLIB_FRESH_BUILD := NOT_RUN`; `CSLIB_NEW_THEOREMS := 0`; `CROSS_REPO_IMPORT_COMPATIBILITY := NOT_RUN`; `INDEPENDENT_NOVELTY_REVIEW := OPEN`.
+- **No new formal validation is asserted by this documentation-only PR (separate proof PR #200 is verified):** `CSLIB_FRESH_BUILD := NOT_RUN`; `CSLIB_NEW_THEOREMS := 0`; `CROSS_REPO_IMPORT_COMPATIBILITY := NOT_RUN`; `INDEPENDENT_NOVELTY_REVIEW := OPEN`.
 - **No publication, endorsement, or broad external adoption claim:** source repositories retain their own audit boundaries. The documentation file is an adoption-fit inventory, not a new mathematical result.
 
 ## Next mathematical integration target
 
-The most direct independent FMT contribution would be a *typed* Lean bridge for the FO^3 eight-cycle distinguishing example: specify the exact FMT graph and formula semantics, prove that translation preserves satisfaction and quantifier rank, establish both concrete model interpretations, then native-build and audit the resulting nonvacuous theorem. Do not begin by copying the external proof or replacing existing canonical types.
+The typed FO^3 bridge is complete in PR #200. The next candidate is B: compare the radius-local cycle span theorem with the pinned FMT and URF interfaces before proposing a typed transport. This remains NOT_IMPORTED.
 
 **Disposition:** Documentation-only cross-repository pointer. U16 theorem remains in its canonical upstream repository.
