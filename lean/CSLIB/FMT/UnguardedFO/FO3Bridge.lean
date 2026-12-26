@@ -303,4 +303,26 @@ theorem encodeEight_surjective : Function.Surjective encodeEight := by
 #print axioms encodeEight_injective
 #print axioms encodeEight_surjective
 
+theorem encodeFourFour_injective : Function.Injective encodeFourFour := by
+  intro u v h
+  obtain ⟨i, x⟩ := u
+  obtain ⟨j, y⟩ := v
+  fin_cases i <;> fin_cases j <;> fin_cases x <;> fin_cases y <;>
+    first | rfl | exact False.elim (by revert h; decide)
+
+theorem encodeFourFour_surjective : Function.Surjective encodeFourFour := by
+  intro x
+  fin_cases x
+  · exact ⟨⟨0, 0⟩, rfl⟩
+  · exact ⟨⟨0, 1⟩, rfl⟩
+  · exact ⟨⟨0, 2⟩, rfl⟩
+  · exact ⟨⟨0, 3⟩, rfl⟩
+  · exact ⟨⟨1, 0⟩, rfl⟩
+  · exact ⟨⟨1, 1⟩, rfl⟩
+  · exact ⟨⟨1, 2⟩, rfl⟩
+  · exact ⟨⟨1, 3⟩, rfl⟩
+
+#print axioms encodeFourFour_injective
+#print axioms encodeFourFour_surjective
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
