@@ -151,4 +151,46 @@ theorem distance_semantics {V : Type} (E : V → V → Prop)
 #print axioms distance_rank
 #print axioms distance_semantics
 
+-- Under the two outer binders, variable 0 is index 1 and variable 1
+-- is index 0. Variable 2 is overwritten before its first use.
+def closedEnv (j : Fin 3) : Fin 2 := if j = 0 then 1 else 0
+
+def connectedSentence (k : Nat) : Sentence graphLanguage :=
+  .neg (.ex (.neg (.neg (.ex (.neg
+    (translate closedEnv (distanceFormula k 0 1 2)))))))
+
+theorem connectedSentence_rank (k : Nat) :
+    quantifierRank (connectedSentence k) = k + 2 := by
+  simp [connectedSentence, quantifierRank, translate_rank, distance_rank, Nat.add_assoc]
+
+theorem connectedSentence_semantics {V : Type} (E : V → V → Prop) (k : Nat) :
+    Satisfies (graphModel E) (connectedSentence k) ↔
+      ∀ x y : V, Reach E k x y := by
+  classical
+  have step (x y : V) :
+      Holds (graphModel E) (extendAssignment (extendAssignment emptyAssignment x) y)
+        (translate closedEnv (distanceFormula k 0 1 2)) ↔ Reach E k x y := by
+    rw [translate_semantics]
+    have h := distance_semantics E k 0 1 2 (by decide) (by decide) (by decide)
+      (fun j => extendAssignment (extendAssignment emptyAssignment x) y (closedEnv j))
+    change namedHolds E
+      (fun j => extendAssignment (extendAssignment emptyAssignment x) y (closedEnv j))
+      (distanceFormula k 0 1 2) ↔ Reach E k x y
+    exact h
+  change (¬ ∃ x : V, ¬ (¬ ∃ y : V, ¬ Holds (graphModel E)
+    (extendAssignment (extendAssignment emptyAssignment x) y)
+    (translate closedEnv (distanceFormula k 0 1 2)))) ↔ _
+  constructor
+  · intro h x y
+    apply Classical.byContradiction
+    intro hn
+    exact h ⟨x, fun hy => hy ⟨y, fun hp => hn ((step x y).mp hp)⟩⟩
+  · rintro h ⟨x, hx⟩
+    apply hx
+    rintro ⟨y, hy⟩
+    exact hy ((step x y).mpr (h x y))
+
+#print axioms connectedSentence_rank
+#print axioms connectedSentence_semantics
+
 end CSLIB.FMT.UnguardedFO.FO3Bridge
